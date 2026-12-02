@@ -886,7 +886,8 @@
       "allowSharedActivities": "Allow activities to be shared by code",
       "allowSharedActivitiesHelp": "Allows quizzes and interactive sessions in this course to be shared by code with signed-in people who are not enrolled. Turning this off revokes outside access.",
       "searchSessionsPlaceholder": "Search by session name",
-      "noSessionsMatchFilters": "No sessions match the current filters."
+      "noSessionsMatchFilters": "No sessions match the current filters.",
+      "importSessionDescription": "Import an exported session JSON file as a new draft, preserving its session type and dates."
     },
     "sessionEditor": {
       "sessionSettings": "Session Settings",
@@ -1049,7 +1050,11 @@
       "collapseAllPreviews": "Collapse all previews",
       "expandQuestion": "Expand question {{number}}",
       "collapseQuestion": "Collapse question {{number}}",
-      "allowSkippingZeroPointQuestions": "Allow quiz submission with unanswered 0-point questions"
+      "allowSkippingZeroPointQuestions": "Allow quiz submission with unanswered 0-point questions",
+      "importQuestions": "Import Questions",
+      "importQuestionsFile": "Import questions from session JSON file",
+      "importQuestionsSuccess": "Questions imported",
+      "importQuestionsDescription": "Select questions to append to this session. Existing questions and session settings stay unchanged."
     },
     "liveSession": {
       "currentQuestion": "Current question",
@@ -2364,7 +2369,7 @@
           "subtitle": "Sessions are ordered learning flows, not just containers.",
           "bullets": [
             "Use the session editor to set the session name, description, visibility, reviewability, passcode requirement, quiz window, extensions, and multi-select scoring method. Create tags in Course Settings, then select the tags that describe this session and its questions.",
-            "Add new questions, pick from the question library, import session JSON, or insert slides anywhere in the sequence.",
+            "From the course page, choose Create Session → Import Session JSON to create a draft with the exported session type and dates. In the editor, Import Questions appends selected questions and slides from a session export without replacing existing questions or settings.",
             "Slides are content-only pages, so they are ideal for instructions, worked examples, or discussion prompts between graded questions.",
             "Question visibility matters: keep private content private, share course-public material intentionally, and use Qlicker-wide visibility only when broad reuse is really desired.",
             "Use Expand all previews or Collapse all previews above the question list, or toggle an individual question preview.",

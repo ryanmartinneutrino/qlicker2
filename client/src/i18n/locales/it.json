@@ -886,7 +886,8 @@
       "allowSharedActivities": "Consenti la condivisione delle attività tramite codice",
       "allowSharedActivitiesHelp": "Consente di condividere tramite codice quiz e sessioni interattive di questo corso con persone registrate non iscritte. Disattivandola si revoca il loro accesso.",
       "searchSessionsPlaceholder": "Cerca per nome della sessione",
-      "noSessionsMatchFilters": "Nessuna sessione corrisponde ai filtri attuali."
+      "noSessionsMatchFilters": "Nessuna sessione corrisponde ai filtri attuali.",
+      "importSessionDescription": "Importa un file JSON di sessione esportato come nuova bozza, mantenendo il tipo di sessione e le date."
     },
     "sessionEditor": {
       "sessionSettings": "Impostazioni della sessione",
@@ -1049,7 +1050,11 @@
       "collapseAllPreviews": "Comprimi tutte le anteprime",
       "expandQuestion": "Espandi la domanda {{number}}",
       "collapseQuestion": "Comprimi la domanda {{number}}",
-      "allowSkippingZeroPointQuestions": "Consenti la consegna del quiz con domande da 0 punti senza risposta"
+      "allowSkippingZeroPointQuestions": "Consenti la consegna del quiz con domande da 0 punti senza risposta",
+      "importQuestions": "Importa domande",
+      "importQuestionsFile": "Importa domande da un file JSON della sessione",
+      "importQuestionsSuccess": "Domande importate",
+      "importQuestionsDescription": "Seleziona le domande da aggiungere a questa sessione. Le domande esistenti e le impostazioni restano invariate."
     },
     "liveSession": {
       "currentQuestion": "Domanda attuale",
@@ -2317,7 +2322,7 @@
           "subtitle": "Le sessioni sono flussi di apprendimento ordinati, non semplici contenitori.",
           "bullets": [
             "Usa l'editor di sessione per impostare nome, descrizione, visibilità, possibilità di revisione, requisito del codice di accesso, finestra del quiz, proroghe e metodo di punteggio per la selezione multipla. Crea i tag nelle impostazioni del corso, poi seleziona quelli che descrivono questa sessione e le sue domande.",
-            "Aggiungi nuove domande, scegli dalla libreria delle domande, importa il JSON di una sessione o inserisci diapositive in qualsiasi punto della sequenza.",
+            "Dalla pagina del corso, scegli Crea sessione → Importa JSON della sessione per creare una bozza con il tipo e le date esportati. Nell’editor, Importa domande aggiunge le domande e le diapositive selezionate senza sostituire le domande o le impostazioni esistenti.",
             "Le diapositive sono pagine di solo contenuto, quindi sono ideali per istruzioni, esempi svolti o spunti di discussione tra una domanda valutata e l'altra.",
             "La visibilità delle domande è importante: mantieni privato il contenuto privato, condividi intenzionalmente il materiale pubblico del corso e usa la visibilità a livello di Qlicker solo quando desideri davvero un riutilizzo ampio.",
             "Usa Espandi tutte le anteprime o Comprimi tutte le anteprime sopra l’elenco delle domande, oppure apri e chiudi le singole anteprime.",

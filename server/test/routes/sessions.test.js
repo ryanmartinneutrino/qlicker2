@@ -4613,6 +4613,63 @@ describe('session import/export endpoints', () => {
       expect.objectContaining({ value: 'imported', label: 'imported' }),
     ]));
   });
+
+  it.each([false, true])('round-trips dates and questions into a draft (quiz=%s)', async (quiz, ctx) => {
+    if (mongoose.connection.readyState !== 1) ctx.skip();
+    const prof = await createTestUser({ roles: ['professor'] });
+    const token = await getAuthToken(app, prof);
+    const course = (await createCourseAsProf(token)).json().course;
+    const dates = {
+      date: '2025-01-10T12:00:00.000Z',
+      quizStart: '2025-01-10T12:00:00.000Z',
+      quizEnd: '2025-01-10T14:00:00.000Z',
+    };
+    const source = (await createSessionInCourse(token, course._id, { name: 'Source', quiz, ...dates })).json().session;
+    const question = await createQuestionInSession(token, {
+      type: 2, content: 'Original question', sessionId: source._id, courseId: course._id,
+      sessionOptions: { points: 7 },
+    });
+    await Session.findByIdAndUpdate(source._id, { $set: { status: 'done' } });
+    const exported = await authenticatedRequest(app, 'GET', `/api/v1/sessions/${source._id}/export`, { token });
+    expect(exported.statusCode).toBe(200);
+    expect(exported.json().session).toMatchObject(dates);
+    const payload = exported.json();
+    payload.session.status = 'running';
+    payload.session.joined = ['untrusted-user'];
+    const imported = await authenticatedRequest(app, 'POST', `/api/v1/courses/${course._id}/sessions/import`, { token, payload });
+    expect(imported.statusCode).toBe(201);
+    const result = imported.json().session;
+    expect(result).toMatchObject({ ...dates, quiz, status: 'hidden', joined: [], submittedQuiz: [], currentQuestion: '' });
+    expect(result._id).not.toBe(source._id);
+    expect(result.questions).toHaveLength(1);
+    expect(result.questions[0]).not.toBe(question._id);
+    // Past quiz dates must not publish or auto-close a draft when it is read.
+    const read = await authenticatedRequest(app, 'GET', `/api/v1/sessions/${result._id}`, { token });
+    expect(read.json().session.status).toBe('hidden');
+  });
+
+  it('rejects invalid dates and unauthorized imports without creating sessions', async (ctx) => {
+    if (mongoose.connection.readyState !== 1) ctx.skip();
+    const prof = await createTestUser({ roles: ['professor'] });
+    const token = await getAuthToken(app, prof);
+    const course = (await createCourseAsProf(token)).json().course;
+    const url = `/api/v1/courses/${course._id}/sessions/import`;
+    const payload = { session: { name: 'Import', quiz: true, questions: [] } };
+    for (const dates of [
+      { date: 'invalid' },
+      { quizStart: '2025-01-10T14:00:00.000Z', quizEnd: '2025-01-10T12:00:00.000Z' },
+    ]) {
+      const res = await authenticatedRequest(app, 'POST', url, { token, payload: { session: { ...payload.session, ...dates } } });
+      expect(res.statusCode).toBe(400);
+    }
+    for (const roles of [['student'], ['professor']]) {
+      const outsider = await createTestUser({ email: `${roles[0]}-outsider@example.com`, roles });
+      const res = await authenticatedRequest(app, 'POST', url, { token: await getAuthToken(app, outsider), payload });
+      expect(res.statusCode).toBe(403);
+    }
+    expect((await authenticatedRequest(app, 'POST', url, { payload })).statusCode).toBe(401);
+    expect(await Session.countDocuments({ courseId: course._id })).toBe(0);
+  });
 });
 
 // ---------- POST /api/v1/sessions/:id/copy ----------

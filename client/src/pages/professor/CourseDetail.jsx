@@ -7,7 +7,7 @@ import {
   CircularProgress, Divider, Switch, FormControlLabel, Tooltip, Avatar, MenuItem,
 } from '@mui/material';
 import {
-  ContentCopy as CopyIcon, Delete as DeleteIcon,
+  ContentCopy as CopyIcon, Delete as DeleteIcon, Upload as UploadIcon,
   Add as AddIcon, Refresh as RefreshIcon, PersonRemove as PersonRemoveIcon,
   InfoOutlined as InfoOutlinedIcon,
   PlayArrow as LaunchIcon,
@@ -366,6 +366,9 @@ export default function CourseDetail() {
   const [gradingSummaryBySessionId, setGradingSummaryBySessionId] = useState({});
   const [createSessionOpen, setCreateSessionOpen] = useState(false);
   const [creatingSess, setCreatingSess] = useState(false);
+  const [importingSession, setImportingSession] = useState(false);
+  const [sessionImportError, setSessionImportError] = useState(null);
+  const sessionImportInputRef = useRef(null);
   const [deleteSessionTarget, setDeleteSessionTarget] = useState(null);
   const [copySessionTarget, setCopySessionTarget] = useState(null);
   const [copySessionTargetCourseId, setCopySessionTargetCourseId] = useState(id);
@@ -1319,6 +1322,31 @@ export default function CourseDetail() {
   };
 
   // Session actions
+  const handleImportSessionFile = async (event) => {
+    const [file] = event.target.files || [];
+    event.target.value = '';
+    if (!file) return;
+    setImportingSession(true);
+    setSessionImportError(null);
+    try {
+      const payload = JSON.parse(await file.text());
+      const { data } = await apiClient.post(`/courses/${id}/sessions/import`, payload);
+      const importedSession = data.session;
+      const returnTab = importedSession.quiz || importedSession.practiceQuiz ? 1 : 0;
+      setCreateSessionOpen(false);
+      navigate(
+        `/prof/course/${id}/session/${importedSession._id}?returnTab=${returnTab}`,
+        { state: { returnTab } }
+      );
+    } catch (err) {
+      setSessionImportError(err instanceof SyntaxError
+        ? t('professor.sessionEditor.invalidImportFile')
+        : err.response?.data?.message || t('professor.sessionEditor.failedImportSession'));
+    } finally {
+      setImportingSession(false);
+    }
+  };
+
   const handleCreateSession = async () => {
     const nextSessionName = String(newSessionNameInputRef.current?.value || '').trim();
     const nextSessionDesc = String(newSessionDescInputRef.current?.value || '').trim();
@@ -1982,6 +2010,7 @@ export default function CourseDetail() {
             onClick={() => {
               if (newSessionNameInputRef.current) newSessionNameInputRef.current.value = '';
               if (newSessionDescInputRef.current) newSessionDescInputRef.current.value = '';
+              setSessionImportError(null);
               setCreateSessionOpen(true);
             }}
           >
@@ -2001,6 +2030,7 @@ export default function CourseDetail() {
             onClick={() => {
               if (newSessionNameInputRef.current) newSessionNameInputRef.current.value = '';
               if (newSessionDescInputRef.current) newSessionDescInputRef.current.value = '';
+              setSessionImportError(null);
               setCreateSessionOpen(true);
             }}
           >
@@ -2716,6 +2746,26 @@ export default function CourseDetail() {
           }}
         >
           <DialogContent sx={{ pt: '8px !important', display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {sessionImportError && <Alert severity="error">{sessionImportError}</Alert>}
+            <input
+              ref={sessionImportInputRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              aria-label={t('professor.sessionEditor.importSessionFile')}
+              onChange={handleImportSessionFile}
+            />
+            <Button
+              variant="outlined"
+              startIcon={<UploadIcon />}
+              disabled={importingSession || creatingSess}
+              onClick={() => sessionImportInputRef.current?.click()}
+            >
+              {importingSession ? t('professor.sessionEditor.importingSession') : t('professor.sessionEditor.importSession')}
+            </Button>
+            <Typography variant="body2" color="text.secondary">
+              {t('professor.course.importSessionDescription')}
+            </Typography>
             <TextField label={t('professor.course.sessionName')} inputRef={newSessionNameInputRef} fullWidth autoFocus />
             <TextField label={t('professor.course.description')} inputRef={newSessionDescInputRef} fullWidth multiline rows={2} />
             <Button
@@ -2743,7 +2793,7 @@ export default function CourseDetail() {
             >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="contained" disabled={creatingSess}>
+            <Button type="submit" variant="contained" disabled={creatingSess || importingSession}>
               {creatingSess ? t('professor.dashboard.creating') : t('common.create')}
             </Button>
           </DialogActions>

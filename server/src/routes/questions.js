@@ -331,6 +331,17 @@ const importQuestionsSchema = {
             originalQuestion: { type: 'string' },
             originalCourse: { type: 'string' },
             imagePath: { type: 'string' },
+            sessionOptions: {
+              type: 'object',
+              description: 'Portable question settings retained only when importing into a session.',
+              properties: {
+                hidden: { type: 'boolean' },
+                points: { type: 'number' },
+                maxAttempts: { type: 'number' },
+                attemptWeights: { type: 'array', items: { type: 'number' } },
+              },
+              additionalProperties: false,
+            },
           },
           additionalProperties: true,
         },
@@ -1811,6 +1822,7 @@ export default async function questionRoutes(app) {
           courseId: String(course._id),
           sessionId: String(targetSession?._id || ''),
           userId: request.user.userId,
+          includeSessionOptions: !!targetSession,
           importTags,
         });
         return { ...payload, tags: mergeSessionQuestionTags(payload.tags, targetSession?.tags || []) };
@@ -1827,12 +1839,8 @@ export default async function questionRoutes(app) {
 
       if (targetSession && importedQuestions.length > 0) {
         const importedIds = importedQuestions.map((question) => String(question._id));
-        const nextQuestionIds = [...new Set([
-          ...((targetSession.questions || []).map((questionId) => String(questionId))),
-          ...importedIds,
-        ])];
         await Session.findByIdAndUpdate(targetSession._id, {
-          $set: { questions: nextQuestionIds },
+          $push: { questions: { $each: importedIds } },
         });
       }
 
