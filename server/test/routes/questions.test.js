@@ -1806,6 +1806,63 @@ describe('question import/export endpoints', () => {
     const importedSession = await Session.findById(targetSession._id).lean();
     expect(importedSession.questions).toContain(importedQuestion._id);
   });
+
+  it.each([false, true])('appends session-export questions without changing existing content (quiz=%s)', async (quiz, ctx) => {
+    if (mongoose.connection.readyState !== 1) ctx.skip();
+    const { profToken, course, session } = await setupCourseAndSession();
+    await Session.findByIdAndUpdate(session._id, { $set: { quiz } });
+    const existing = await createQuestionInSession(profToken, {
+      type: 2, content: 'Keep original', courseId: course._id, sessionId: session._id,
+      sessionOptions: { points: 3 },
+    });
+    const before = await Question.findById(existing._id).lean();
+    const source = (await createSessionInCourse(profToken, course._id, { name: 'Source', quiz })).json().session;
+    await createQuestionInSession(profToken, {
+      type: 2, content: 'Append this', courseId: course._id, sessionId: source._id,
+      sessionOptions: { points: 7, maxAttempts: 2, attemptWeights: [1, 0.5] },
+    });
+    const exported = await authenticatedRequest(app, 'GET', `/api/v1/sessions/${source._id}/export`, { token: profToken });
+    const res = await authenticatedRequest(app, 'POST', `/api/v1/courses/${course._id}/questions/import`, {
+      token: profToken, payload: { questions: exported.json().session.questions, sessionId: session._id },
+    });
+    expect(res.statusCode).toBe(201);
+    const imported = res.json().questions[0];
+    expect(imported.sessionOptions).toMatchObject({ points: 7, maxAttempts: 2, attemptWeights: [1, 0.5] });
+    const updated = await Session.findById(session._id).lean();
+    expect(updated.questions).toEqual([existing._id, imported._id]);
+    expect(updated.quiz).toBe(quiz);
+    expect(await Question.findById(existing._id).lean()).toEqual(before);
+    expect(await Session.countDocuments({ courseId: course._id })).toBe(2);
+  });
+
+  it('validates imported questions and enforces destination course access', async (ctx) => {
+    if (mongoose.connection.readyState !== 1) ctx.skip();
+    const { profToken, course, session } = await setupCourseAndSession();
+    const url = `/api/v1/courses/${course._id}/questions/import`;
+    const payload = { questions: [{ type: 2, content: 'Imported' }], sessionId: session._id };
+    for (const roles of [['student'], ['professor']]) {
+      const outsider = await createTestUser({ email: `${roles[0]}-import@example.com`, roles });
+      const res = await authenticatedRequest(app, 'POST', url, { token: await getAuthToken(app, outsider), payload });
+      expect(res.statusCode).toBe(403);
+    }
+    const otherCourse = (await createCourseAsProf(profToken, { name: 'Other course' })).json().course;
+    const otherSession = (await createSessionInCourse(profToken, otherCourse._id)).json().session;
+    const wrongCourse = await authenticatedRequest(app, 'POST', url, {
+      token: profToken, payload: { ...payload, sessionId: otherSession._id },
+    });
+    expect(wrongCourse.statusCode).toBe(404);
+    const invalidQuestions = [
+      [],
+      [{ type: 0, options: [{ answer: 'A', correct: true }, { answer: 'B', correct: true }] }],
+      [{ type: 2, sessionOptions: { points: 'invalid' } }],
+    ];
+    for (const questions of invalidQuestions) {
+      const invalid = await authenticatedRequest(app, 'POST', url, { token: profToken, payload: { ...payload, questions } });
+      expect(invalid.statusCode).toBe(400);
+    }
+    expect(await Question.countDocuments()).toBe(0);
+    expect((await Session.findById(session._id).lean()).questions).toEqual([]);
+  });
 });
 
 // ---------- POST /api/v1/questions/bulk-delete ----------

@@ -886,7 +886,8 @@
       "allowSharedActivities": "Autoriser le partage des activités par code",
       "allowSharedActivitiesHelp": "Permet de partager par code les quiz et séances interactives de ce cours avec des personnes connectées qui ne sont pas inscrites. La désactivation révoque leur accès.",
       "searchSessionsPlaceholder": "Rechercher par nom de séance",
-      "noSessionsMatchFilters": "Aucune séance ne correspond aux filtres actuels."
+      "noSessionsMatchFilters": "Aucune séance ne correspond aux filtres actuels.",
+      "importSessionDescription": "Importez un fichier JSON de séance comme nouveau brouillon, en conservant le type de séance et les dates."
     },
     "sessionEditor": {
       "sessionSettings": "Paramètres de la séance",
@@ -1049,7 +1050,11 @@
       "collapseAllPreviews": "Réduire tous les aperçus",
       "expandQuestion": "Développer la question {{number}}",
       "collapseQuestion": "Réduire la question {{number}}",
-      "allowSkippingZeroPointQuestions": "Autoriser la remise du quiz avec des questions à 0 point sans réponse"
+      "allowSkippingZeroPointQuestions": "Autoriser la remise du quiz avec des questions à 0 point sans réponse",
+      "importQuestions": "Importer des questions",
+      "importQuestionsFile": "Importer des questions depuis un fichier JSON de séance",
+      "importQuestionsSuccess": "Questions importées",
+      "importQuestionsDescription": "Sélectionnez les questions à ajouter à cette séance. Les questions existantes et les paramètres restent inchangés."
     },
     "liveSession": {
       "currentQuestion": "Question actuelle",
@@ -2317,7 +2322,7 @@
           "subtitle": "Une séance est un déroulement d'apprentissage ordonné, pas seulement un conteneur.",
           "bullets": [
             "Utilisez l'éditeur de séance pour définir le nom, la description, la visibilité, la révision, le code d'accès, la fenêtre du quiz, les prolongations et la méthode de notation des questions multi-sélection. Créez les étiquettes dans les paramètres du cours, puis sélectionnez celles qui décrivent cette séance et ses questions.",
-            "Ajoutez de nouvelles questions, choisissez du contenu dans la bibliothèque, importez du JSON de séance ou insérez des diapositives à n'importe quel endroit de la séquence.",
+            "Depuis la page du cours, choisissez Créer une séance → Importer le JSON de séance pour créer un brouillon conservant le type et les dates. Dans l’éditeur, Importer des questions ajoute les questions et diapositives sélectionnées sans remplacer les questions ou paramètres existants.",
             "Les diapositives sont des pages de contenu seulement, idéales pour les consignes, les exemples travaillés ou les pauses de discussion entre les questions notées.",
             "La visibilité des questions compte : gardez le contenu privé quand il doit l'être, partagez volontairement au niveau du cours et utilisez la visibilité globale seulement si vous voulez réellement une réutilisation large.",
             "Utilisez Développer tous les aperçus ou Réduire tous les aperçus au-dessus de la liste des questions, ou ouvrez et fermez chaque aperçu individuellement.",

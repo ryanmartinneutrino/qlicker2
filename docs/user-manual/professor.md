@@ -199,9 +199,11 @@ Use filters and **Select all filtered** carefully: bulk export/copy acts on the 
 3. Give it a specific name and description.
 4. Open the session card to enter the editor.
 
+To reuse an exported session, select **Create Session → Import Session JSON** from either **Interactive Sessions** or **Quizzes** and choose the JSON file. The imported session opens in the editor as a new **Draft**, preserving the exported type and any session date or quiz start/end dates. Older exports without dates remain supported. Review the dates before publishing.
+
 ### Build the ordered flow
 
-In the session editor you can create a new question, add from the library, insert a slide, import JSON, and move pages up/down. Questions copied into a session become session-specific copies, so later session settings do not change the original library item.
+In the session editor you can create a new question, add from the library, insert a slide, import questions from session JSON, and move pages up/down. **Import Questions** lets you select questions and slides from an exported session and append them in order. Existing questions and session settings are unchanged; imported questions retain their points and attempt settings. Questions copied into a session become session-specific copies, so later session settings do not change the original library item.
 
 Use **Expand all previews** above the question list to open every preview, then **Collapse all previews** to close them. You can still expand or collapse individual previews. If only some are open, the bulk button expands them all.
 

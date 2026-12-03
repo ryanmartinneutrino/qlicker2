@@ -220,6 +220,9 @@ const importSessionSchema = {
         properties: {
           name: { type: 'string', minLength: 1 },
           description: { type: 'string' },
+          date: { type: 'string', format: 'date-time' },
+          quizStart: { type: 'string', format: 'date-time' },
+          quizEnd: { type: 'string', format: 'date-time' },
           quiz: { type: 'boolean' },
           practiceQuiz: { type: 'boolean' },
           allowSkippingZeroPointQuestions: { type: 'boolean', description: 'Allow normal quiz submission with unanswered questions explicitly worth 0 points; defaults to false.' },
@@ -415,6 +418,9 @@ function sanitizeExportedSession(session, orderedQuestions = []) {
     session: {
       name: String(session?.name || '').trim(),
       description: session?.description || '',
+      date: session?.date || undefined,
+      quizStart: session?.quizStart || undefined,
+      quizEnd: session?.quizEnd || undefined,
       quiz: !!session?.quiz,
       practiceQuiz: !!session?.practiceQuiz,
       allowSkippingZeroPointQuestions: !!session?.allowSkippingZeroPointQuestions,
@@ -465,9 +471,9 @@ function buildImportedSessionPayload(sourceSession = {}, courseId = '') {
     joinCodeInterval: Number(sourceSession?.joinCodeInterval) || 10,
     msScoringMethod: sourceSession?.msScoringMethod || 'right-minus-wrong',
     tags: normalizeTags(sourceSession?.tags || []),
-    date: undefined,
-    quizStart: undefined,
-    quizEnd: undefined,
+    date: sourceSession.date,
+    quizStart: sourceSession.quizStart,
+    quizEnd: sourceSession.quizEnd,
     quizExtensions: [],
     currentQuestion: '',
     questions: [],
@@ -4944,6 +4950,11 @@ export default async function sessionRoutes(app) {
       };
       if (!importedSessionPayload.name) {
         return reply.code(400).send({ error: 'Bad Request', message: 'Imported session requires a name' });
+      }
+
+      const quizWindowValidationError = getQuizWindowValidationMessage(null, importedSessionPayload);
+      if (quizWindowValidationError) {
+        return reply.code(400).send({ error: 'Bad Request', message: quizWindowValidationError });
       }
 
       const importedQuestions = Array.isArray(sourceSession.questions) ? sourceSession.questions : [];

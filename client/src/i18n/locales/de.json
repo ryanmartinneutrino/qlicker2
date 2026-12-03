@@ -886,7 +886,8 @@
       "allowSharedActivities": "Aktivitäten per Code teilen erlauben",
       "allowSharedActivitiesHelp": "Erlaubt, Quizze und interaktive Sitzungen dieses Kurses per Code mit angemeldeten Personen ohne Kurseinschreibung zu teilen. Beim Ausschalten wird deren Zugriff widerrufen.",
       "searchSessionsPlaceholder": "Nach Sitzungsname suchen",
-      "noSessionsMatchFilters": "Keine Sitzungen entsprechen den aktuellen Filtern."
+      "noSessionsMatchFilters": "Keine Sitzungen entsprechen den aktuellen Filtern.",
+      "importSessionDescription": "Importieren Sie eine exportierte Sitzungs-JSON-Datei als neuen Entwurf mit dem ursprünglichen Sitzungstyp und den Terminen."
     },
     "sessionEditor": {
       "sessionSettings": "Sitzungseinstellungen",
@@ -1049,7 +1050,11 @@
       "collapseAllPreviews": "Alle Vorschauen zuklappen",
       "expandQuestion": "Frage {{number}} aufklappen",
       "collapseQuestion": "Frage {{number}} zuklappen",
-      "allowSkippingZeroPointQuestions": "Quizabgabe mit unbeantworteten 0-Punkte-Fragen erlauben"
+      "allowSkippingZeroPointQuestions": "Quizabgabe mit unbeantworteten 0-Punkte-Fragen erlauben",
+      "importQuestions": "Fragen importieren",
+      "importQuestionsFile": "Fragen aus einer Sitzungs-JSON-Datei importieren",
+      "importQuestionsSuccess": "Fragen importiert",
+      "importQuestionsDescription": "Wählen Sie Fragen aus, die an diese Sitzung angehängt werden sollen. Vorhandene Fragen und Sitzungseinstellungen bleiben unverändert."
     },
     "liveSession": {
       "currentQuestion": "Aktuelle Frage",
@@ -2317,7 +2322,7 @@
           "subtitle": "Sitzungen sind geordnete Lernabläufe, nicht nur Container.",
           "bullets": [
             "Verwenden Sie den Sitzungseditor, um den Sitzungsnamen, die Beschreibung, Sichtbarkeit, Überprüfbarkeit, Passcode-Anforderung, Quiz-Zeitfenster, Verlängerungen und die Bewertungsmethode für Mehrfachauswahl festzulegen. Erstellen Sie Tags in den Kurseinstellungen und wählen Sie dann die Tags aus, die diese Sitzung und ihre Fragen beschreiben.",
-            "Fügen Sie neue Fragen hinzu, wählen Sie aus der Fragenbibliothek, importieren Sie Sitzungs-JSON oder fügen Sie Folien an beliebiger Stelle in der Sequenz ein.",
+            "Wählen Sie auf der Kursseite Sitzung erstellen → Sitzungs-JSON importieren, um einen Entwurf mit dem exportierten Sitzungstyp und den Terminen zu erstellen. Im Editor hängt Fragen importieren ausgewählte Fragen und Folien an, ohne vorhandene Fragen oder Einstellungen zu ersetzen.",
             "Folien sind reine Inhaltsseiten und eignen sich daher ideal für Anweisungen, Lösungsbeispiele oder Diskussionsanregungen zwischen benoteten Fragen.",
             "Die Sichtbarkeit von Fragen ist wichtig: Halten Sie private Inhalte privat, teilen Sie kursinterne Materialien bewusst und verwenden Sie Qlicker-weite Sichtbarkeit nur, wenn eine breite Wiederverwendung wirklich gewünscht ist.",
             "Verwenden Sie Alle Vorschauen aufklappen oder Alle Vorschauen zuklappen über der Fragenliste oder öffnen und schließen Sie einzelne Vorschauen.",

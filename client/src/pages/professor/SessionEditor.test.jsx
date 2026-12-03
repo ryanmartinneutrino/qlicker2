@@ -832,47 +832,58 @@ describe('SessionEditor inline close behavior', () => {
     });
   });
 
-  it('imports a session JSON file into the current course', async () => {
-    apiClientMock.post.mockResolvedValue({
-      data: {
-        session: {
-          _id: 'imported-session-1',
-        },
-      },
-    });
-
+  it('appends only selected questions from a session export without navigating away', async () => {
+    apiClientMock.post.mockResolvedValue({ data: { questions: [] } });
     render(<SessionEditor />);
-    await screen.findByRole('button', { name: 'professor.sessionEditor.importSession' });
+    await screen.findByRole('button', { name: 'professor.sessionEditor.importQuestions' });
 
-    const input = screen.getByTestId('session-import-input');
-    const fileContents = JSON.stringify({
-      version: 1,
-      session: {
-        name: 'Imported Session',
-        questions: [],
-      },
-    });
+    const questions = [
+      { type: 2, content: 'Keep this question', sessionOptions: { points: 4 } },
+      { type: 6, content: 'Skip this slide' },
+    ];
+    const fileContents = JSON.stringify({ version: 1, session: { name: 'Source', questions } });
     const file = new File([fileContents], 'session.json', { type: 'application/json' });
     file.text = vi.fn().mockResolvedValue(fileContents);
+    fireEvent.change(screen.getByTestId('session-import-input'), { target: { files: [file] } });
+    const confirm = await screen.findByTestId('confirm-session-import');
+    const checkboxes = screen.getAllByRole('checkbox', { name: 'professor.sessionEditor.questionNumber' });
+    fireEvent.click(checkboxes[1]);
+    fireEvent.click(checkboxes[0]);
+    expect(confirm).toBeDisabled();
+    fireEvent.click(checkboxes[0]);
+    fireEvent.click(confirm);
 
-    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(apiClientMock.post).toHaveBeenCalledWith('/courses/course-1/questions/import', {
+      questions: [questions[0]],
+      sessionId: 'session-1',
+      importTags: ['Imported'],
+    }));
+    await screen.findByText('professor.sessionEditor.importQuestionsSuccess');
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps the question preview open and announces failed imports inside the dialog', async () => {
+    apiClientMock.post.mockRejectedValue(new Error('Request failed'));
+    render(<SessionEditor />);
+    await screen.findByRole('button', { name: 'professor.sessionEditor.importQuestions' });
+    const contents = JSON.stringify({ session: { name: 'Source', questions: [{ type: 2, content: 'Question' }] } });
+    const file = new File([contents], 'session.json');
+    file.text = vi.fn().mockResolvedValue(contents);
+    fireEvent.change(screen.getByTestId('session-import-input'), { target: { files: [file] } });
     fireEvent.click(await screen.findByTestId('confirm-session-import'));
+    await screen.findByText('questionLibrary.errors.import');
+    expect(screen.getByRole('dialog')).toContainElement(screen.getByText('questionLibrary.errors.import'));
+    expect(screen.getByTestId('confirm-session-import')).toBeEnabled();
+  });
 
-    await waitFor(() => {
-      expect(file.text).toHaveBeenCalled();
-      expect(apiClientMock.post).toHaveBeenCalledWith('/courses/course-1/sessions/import', {
-        version: 1,
-        session: {
-          name: 'Imported Session',
-          questions: [],
-        },
-        importTags: ['Imported'],
-      });
-      expect(navigateMock).toHaveBeenCalledWith(
-        '/prof/course/course-1/session/imported-session-1?returnTab=1',
-        { state: { returnTab: 1, returnTo: undefined } }
-      );
-    });
+  it.each(['not JSON', '{}'])('rejects an invalid session export: %s', async (contents) => {
+    render(<SessionEditor />);
+    await screen.findByRole('button', { name: 'professor.sessionEditor.importQuestions' });
+    const file = new File([contents], 'invalid.json');
+    file.text = vi.fn().mockResolvedValue(contents);
+    fireEvent.change(screen.getByTestId('session-import-input'), { target: { files: [file] } });
+    await screen.findByText('professor.sessionEditor.invalidImportFile');
+    expect(apiClientMock.post).not.toHaveBeenCalled();
   });
 
   it('applies session tags to every question in the session', async () => {

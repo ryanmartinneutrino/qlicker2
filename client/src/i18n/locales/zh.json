@@ -886,7 +886,8 @@
       "allowSharedActivities": "允许通过代码共享活动",
       "allowSharedActivitiesHelp": "允许通过代码与未选修本课程的已登录用户共享课程中的测验和互动活动。关闭后将撤销他们的访问权限。",
       "searchSessionsPlaceholder": "按活动名称搜索",
-      "noSessionsMatchFilters": "没有符合当前筛选条件的活动。"
+      "noSessionsMatchFilters": "没有符合当前筛选条件的活动。",
+      "importSessionDescription": "将导出的环节 JSON 文件导入为新草稿，保留环节类型和日期。"
     },
     "sessionEditor": {
       "sessionSettings": "环节设置",
@@ -1049,7 +1050,11 @@
       "collapseAllPreviews": "折叠所有预览",
       "expandQuestion": "展开第 {{number}} 题",
       "collapseQuestion": "折叠第 {{number}} 题",
-      "allowSkippingZeroPointQuestions": "允许在有未作答的0分题时提交测验"
+      "allowSkippingZeroPointQuestions": "允许在有未作答的0分题时提交测验",
+      "importQuestions": "导入问题",
+      "importQuestionsFile": "从环节 JSON 文件导入问题",
+      "importQuestionsSuccess": "问题已导入",
+      "importQuestionsDescription": "选择要追加到此环节的问题。现有问题和环节设置保持不变。"
     },
     "liveSession": {
       "currentQuestion": "当前题目",
@@ -2317,7 +2322,7 @@
           "subtitle": "环节是有序的学习流程，而不仅仅是容器。",
           "bullets": [
             "使用环节编辑器设置环节名称、描述、可见性、可回顾性、口令要求、测验时间窗口、延期以及多选评分方式。 请先在课程设置中创建标签，然后选择描述本次活动及其问题的标签。",
-            "添加新题目，从题库中选择，导入环节 JSON，或在序列中的任意位置插入幻灯片。",
+            "在课程页面选择创建环节 → 导入环节 JSON，即可创建保留原有类型和日期的草稿。在编辑器中，导入问题会追加从环节导出文件中选定的问题和幻灯片，不会替换现有问题或设置。",
             "幻灯片是纯内容页面，因此非常适合用于说明、例题演示，或穿插在已评分题目之间的讨论提示。",
             "题目可见性很重要：将私密内容保持私密，有意地分享课程公开的材料，只有在确实需要广泛复用时才使用 Qlicker 范围的可见性。",
             "使用题目列表上方的“展开所有预览”或“折叠所有预览”，也可以单独展开或折叠每道题的预览。",

@@ -886,7 +886,8 @@
       "allowSharedActivities": "Permitir compartir actividades mediante código",
       "allowSharedActivitiesHelp": "Permite compartir por código cuestionarios y sesiones interactivas de este curso con personas que han iniciado sesión y no están inscritas. Al desactivarlo, se revoca su acceso.",
       "searchSessionsPlaceholder": "Buscar por nombre de sesión",
-      "noSessionsMatchFilters": "Ninguna sesión coincide con los filtros actuales."
+      "noSessionsMatchFilters": "Ninguna sesión coincide con los filtros actuales.",
+      "importSessionDescription": "Importe un archivo JSON de sesión exportado como un nuevo borrador, conservando el tipo de sesión y las fechas."
     },
     "sessionEditor": {
       "sessionSettings": "Configuración de la sesión",
@@ -1049,7 +1050,11 @@
       "collapseAllPreviews": "Contraer todas las vistas previas",
       "expandQuestion": "Expandir la pregunta {{number}}",
       "collapseQuestion": "Contraer la pregunta {{number}}",
-      "allowSkippingZeroPointQuestions": "Permitir entregar el cuestionario con preguntas de 0 puntos sin responder"
+      "allowSkippingZeroPointQuestions": "Permitir entregar el cuestionario con preguntas de 0 puntos sin responder",
+      "importQuestions": "Importar preguntas",
+      "importQuestionsFile": "Importar preguntas desde un archivo JSON de sesión",
+      "importQuestionsSuccess": "Preguntas importadas",
+      "importQuestionsDescription": "Seleccione las preguntas que desea añadir a esta sesión. Las preguntas existentes y la configuración no cambiarán."
     },
     "liveSession": {
       "currentQuestion": "Pregunta actual",
@@ -2317,7 +2322,7 @@
           "subtitle": "Las sesiones son flujos de aprendizaje ordenados, no solo contenedores.",
           "bullets": [
             "Use el editor de sesión para establecer el nombre, la descripción, la visibilidad, la posibilidad de revisión, el requisito de código de acceso, la ventana del cuestionario, las extensiones y el método de calificación de selección múltiple. Crea las etiquetas en la configuración del curso y luego selecciona las que describan esta sesión y sus preguntas.",
-            "Agregue preguntas nuevas, elija de la biblioteca de preguntas, importe JSON de sesión o inserte diapositivas en cualquier parte de la secuencia.",
+            "Desde la página del curso, elija Crear sesión → Importar JSON de sesión para crear un borrador con el tipo y las fechas exportados. En el editor, Importar preguntas añade las preguntas y diapositivas seleccionadas sin reemplazar las preguntas ni la configuración existentes.",
             "Las diapositivas son páginas de solo contenido, así que son ideales para instrucciones, ejemplos resueltos o temas de discusión entre preguntas calificadas.",
             "La visibilidad de la pregunta importa: mantenga privado el contenido privado, comparta el material público del curso de manera intencional y use la visibilidad en todo Qlicker solo cuando realmente se desee una reutilización amplia.",
             "Usa Expandir todas las vistas previas o Contraer todas las vistas previas encima de la lista de preguntas, o abre y cierra cada vista previa individualmente.",

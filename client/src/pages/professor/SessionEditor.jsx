@@ -257,6 +257,7 @@ export default function SessionEditor() {
   const [exportFormat, setExportFormat] = useState('pdf');
   const [exportingSession, setExportingSession] = useState(false);
   const [importingSession, setImportingSession] = useState(false);
+  const [sessionImportError, setSessionImportError] = useState(null);
   const [addQuestionDialog, setAddQuestionDialog] = useState({ open: false, index: 0 });
   const [libraryDialogOpen, setLibraryDialogOpen] = useState(false);
   const [librarySelectionCount, setLibrarySelectionCount] = useState(0);
@@ -638,12 +639,11 @@ export default function SessionEditor() {
 
     try {
       const parsed = JSON.parse(await file.text());
-      const previewQuestions = Array.isArray(parsed?.session?.questions)
-        ? parsed.session.questions.map((question, index) => ({
-          ...question,
-          _previewId: `session-import-${index}`,
-        }))
-        : [];
+      if (!Array.isArray(parsed?.session?.questions)) throw new SyntaxError('Invalid session export');
+      const previewQuestions = parsed.session.questions.map((question, index) => ({
+        ...question,
+        _previewId: `session-import-${index}`,
+      }));
       setSessionImportPreview({
         ...parsed,
         session: {
@@ -651,6 +651,7 @@ export default function SessionEditor() {
           questions: previewQuestions,
         },
       });
+      setSessionImportError(null);
       setSessionImportSelectedIds(previewQuestions.map((question) => question._previewId));
       setSessionImportTags(['Imported']);
     } catch (err) {
@@ -659,7 +660,7 @@ export default function SessionEditor() {
         severity: 'error',
         text: invalidJson
           ? t('professor.sessionEditor.invalidImportFile')
-          : err.response?.data?.message || t('professor.sessionEditor.failedImportSession'),
+          : err.response?.data?.message || t('questionLibrary.errors.import'),
       });
     }
   };
@@ -667,6 +668,7 @@ export default function SessionEditor() {
   const handleConfirmSessionImport = async () => {
     if (!sessionImportPreview?.session) return;
     setImportingSession(true);
+    setSessionImportError(null);
     try {
       const selectedSet = new Set(sessionImportSelectedIds);
       const filteredQuestions = (sessionImportPreview.session.questions || [])
@@ -676,32 +678,18 @@ export default function SessionEditor() {
           delete sanitized._previewId;
           return sanitized;
         });
-      const payload = {
-        ...sessionImportPreview,
-        session: {
-          ...sessionImportPreview.session,
-          questions: filteredQuestions,
-        },
+      await apiClient.post(`/courses/${courseId}/questions/import`, {
+        questions: filteredQuestions,
+        sessionId,
         importTags: sessionImportTags,
-      };
-      const { data } = await apiClient.post(`/courses/${courseId}/sessions/import`, payload);
-      const importedSessionId = data.session?._id;
+      });
       setSessionImportPreview(null);
       setSessionImportSelectedIds([]);
       setSessionImportTags(['Imported']);
-      setMsg({ severity: 'success', text: t('professor.sessionEditor.importSessionSuccess') });
-      if (importedSessionId) {
-        const query = buildReturnNavigationOptions();
-        navigate(
-          `/prof/course/${courseId}/session/${importedSessionId}${query ? `?${query}` : ''}`,
-          { state: { returnTab, returnTo: returnToReview ? 'review' : undefined } }
-        );
-      }
+      await fetchSession();
+      setMsg({ severity: 'success', text: t('professor.sessionEditor.importQuestionsSuccess') });
     } catch (err) {
-      setMsg({
-        severity: 'error',
-        text: err.response?.data?.message || t('professor.sessionEditor.failedImportSession'),
-      });
+      setSessionImportError(err.response?.data?.message || t('questionLibrary.errors.import'));
     } finally {
       setImportingSession(false);
     }
@@ -1991,7 +1979,7 @@ export default function SessionEditor() {
               accept="application/json,.json"
               hidden
               data-testid="session-import-input"
-              aria-label={t('professor.sessionEditor.importSessionFile')}
+              aria-label={t('professor.sessionEditor.importQuestionsFile')}
               onChange={handleImportSessionFile}
             />
             <Button startIcon={<DownloadIcon />} onClick={() => setExportOpen(true)} disabled={exportingSession}>
@@ -2002,7 +1990,7 @@ export default function SessionEditor() {
               onClick={openSessionImportPicker}
               disabled={importingSession}
             >
-              {importingSession ? t('professor.sessionEditor.importingSession') : t('professor.sessionEditor.importSession')}
+              {importingSession ? t('professor.sessionEditor.importingSession') : t('professor.sessionEditor.importQuestions')}
             </Button>
             <Button startIcon={<CopyIcon />} onClick={handleCopySession} disabled={copying}>
               {copying ? t('professor.sessionEditor.copying') : t('professor.sessionEditor.copySession')}
@@ -2550,15 +2538,14 @@ export default function SessionEditor() {
       </Dialog>
 
       <Dialog open={!!sessionImportPreview} onClose={() => !importingSession && setSessionImportPreview(null)} maxWidth="lg" fullWidth>
-        <DialogTitle>{t('professor.sessionEditor.importSession')}</DialogTitle>
+        <DialogTitle>{t('professor.sessionEditor.importQuestions')}</DialogTitle>
         <DialogContent dividers>
+          {sessionImportError && <Alert severity="error" sx={{ mb: 2 }}>{sessionImportError}</Alert>}
           <Stack spacing={2}>
             <Typography variant="body2" sx={{
               color: "text.secondary"
             }}>
-              {t('professor.sessionEditor.importPreviewDescription', {
-                defaultValue: 'Review the imported questions, remove any you do not want, and choose tags to apply to all imported questions.',
-              })}
+              {t('professor.sessionEditor.importQuestionsDescription')}
             </Typography>
             <TextField
               label={t('professor.sessionEditor.sessionName', { defaultValue: 'Session name' })}
@@ -2588,6 +2575,7 @@ export default function SessionEditor() {
                     <CardContent sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start' }}>
                       <Checkbox
                         checked={checked}
+                        slotProps={{ input: { 'aria-label': t('professor.sessionEditor.questionNumber', { number: index + 1 }) } }}
                         onChange={() => {
                           setSessionImportSelectedIds((previous) => (
                             checked
@@ -2618,9 +2606,9 @@ export default function SessionEditor() {
             variant="contained"
             data-testid="confirm-session-import"
             onClick={handleConfirmSessionImport}
-            disabled={importingSession}
+            disabled={importingSession || sessionImportSelectedIds.length === 0}
           >
-            {importingSession ? t('common.saving', { defaultValue: 'Saving…' }) : t('professor.sessionEditor.importSession')}
+            {importingSession ? t('common.saving', { defaultValue: 'Saving…' }) : t('professor.sessionEditor.importQuestions')}
           </Button>
         </DialogActions>
       </Dialog>

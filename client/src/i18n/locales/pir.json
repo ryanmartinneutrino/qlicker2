@@ -886,7 +886,8 @@
       "allowSharedActivities": "Let mates share activities by code",
       "allowSharedActivitiesHelp": "Lets ye share course quizzes and live voyages by code with signed-in mateys who have not joined the course. Turnin’ it off bars their access.",
       "searchSessionsPlaceholder": "Search by voyage name",
-      "noSessionsMatchFilters": "No voyages match yer filters."
+      "noSessionsMatchFilters": "No voyages match yer filters.",
+      "importSessionDescription": "Load an exported voyage JSON file as a fresh draft, keepin’ its voyage type and dates."
     },
     "sessionEditor": {
       "sessionSettings": "Voyage Rigging",
@@ -1049,7 +1050,11 @@
       "collapseAllPreviews": "Furl all previews",
       "expandQuestion": "Unfurl question {{number}}",
       "collapseQuestion": "Furl question {{number}}",
-      "allowSkippingZeroPointQuestions": "Allow reckonin’ hand-in with unanswered 0-point riddles"
+      "allowSkippingZeroPointQuestions": "Allow reckonin’ hand-in with unanswered 0-point riddles",
+      "importQuestions": "Load Riddles",
+      "importQuestionsFile": "Load riddles from voyage JSON file",
+      "importQuestionsSuccess": "Riddles loaded aboard",
+      "importQuestionsDescription": "Pick riddles to add to this voyage. Existing riddles and voyage settings stay shipshape."
     },
     "liveSession": {
       "currentQuestion": "Current riddle",
@@ -2317,7 +2322,7 @@
           "subtitle": "Voyages be ordered learnin' voyages, not just containers.",
           "bullets": [
             "Use th' voyage editor to set th' voyage moniker, blurb, visibility, reviewability, secret code requirement, reckoning window, extensions, an' multi-pick scorin' method. Create yer tags in Course Settings, then pick the tags that describe this session and its questions.",
-            "Add new riddles, pick from th' riddle chest, load voyage JSON, or insert slides anywhere in th' sequence.",
+            "From the course deck, choose Create Voyage → Load Voyage JSON to make a draft with the exported type and dates. In the editor, Load Riddles adds chosen riddles and slides without replacin’ existing riddles or settings.",
             "Slides be content-only pages, so they're ideal fer instructions, worked examples, or parley prompts between reckoned riddles.",
             "Riddle visibility matters: keep private content private, share ship-public material intentionally, an' use Qlicker-wide visibility only when broad reuse be really desired.",
             "Use Unfurl all previews or Furl all previews above the question manifest, or toggle each question preview on its own, arr!",
