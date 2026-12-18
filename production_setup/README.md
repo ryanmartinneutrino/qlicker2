@@ -842,7 +842,7 @@ The Node 24 images must report **24.22.3 or newer** ([Node security release note
 
 ### Security updates for infrastructure
 
-The production stack pins Redis **7.4.12-alpine**, MongoDB and the backup manager **7.0.48**, Nginx **1.30.8-alpine** (stable), and Certbot **v5.10.0**. The application and seeder Dockerfiles pin Node **24.22.3-alpine**; the client also uses Nginx **1.30.8-alpine**. Review these pins regularly and rebuild with `--pull` to refresh distribution packages within the image tags.
+The production stack pins Redis **7.4.12-alpine**, MongoDB and the backup manager **7.0.48**, Nginx **1.30.9-alpine** (stable), and Certbot **v5.10.0**. The application and seeder Dockerfiles pin Node **24.22.3-alpine**; the client also uses Nginx **1.30.9-alpine**. Review these pins regularly and rebuild with `--pull` to refresh distribution packages within the image tags.
 
 Redis 7.4.8 is affected by authenticated potential remote-code-execution flaws, including CVE-2026-23479 and CVE-2026-25243 ([Redis advisory](https://redis.io/blog/security-advisory-cve202623479-cve202625243-cve-2026-25588-cve202625589-cve-2026-23631/)). The 7.4.12 pin also includes subsequent fixes in [7.4.11](https://github.com/redis/redis/releases/tag/7.4.11) and [7.4.12](https://github.com/redis/redis/releases/tag/7.4.12). MongoDB [7.0.48](https://www.mongodb.com/docs/manual/release-notes/7.0/) and the current [Nginx stable release](https://nginx.org/en/security_advisories.html) include further security fixes. Authentication and private networking remain required.
 

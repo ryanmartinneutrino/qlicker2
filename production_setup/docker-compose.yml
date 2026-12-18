@@ -183,7 +183,7 @@ services:
   # placeholder. A background watcher then reloads nginx whenever the
   # certificate changes, so certbot renewals are picked up automatically.
   nginx:
-    image: nginx:1.30.8-alpine
+    image: nginx:1.30.9-alpine
     restart: unless-stopped
     ports:
       - "80:80"
